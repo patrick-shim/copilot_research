@@ -13,6 +13,18 @@ This tool is provided **as-is for demonstration purposes only** and is not inten
 
 ---
 
+## 🌍 Language Support
+
+This tool supports **multiple languages** for M365 Copilot interface:
+- 🇰🇷 **Korean** (한국어)
+- 🇺🇸 **English**
+- 🇨🇳 **Chinese Simplified** (简体中文)
+- 🇯🇵 **Japanese** (日本語)
+
+The script automatically detects and works with M365 Copilot in any of these languages. No configuration needed!
+
+---
+
 ## 📋 What You Need
 
 Before starting, make sure you have:

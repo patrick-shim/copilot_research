@@ -230,18 +230,22 @@ async def handle_interactive_prompts(page, timestamp: str,
     action_taken = False
 
     # ── Step 1: Report length selector ───────────────────────────────────
-    # Appears as two toggle buttons: 짧게 (short) and 길게 (long)
-    # We always pick 짧게 (short) for daily automation
+    # Appears as two toggle buttons for report length (short/long)
+    # We always pick the short option for daily automation
+    # Multi-language support: Korean (짧게), English (Short), Chinese (短), Japanese (短い)
     try:
-        short_btn = await page.query_selector("button:has-text('짧게')")
-        if short_btn and await short_btn.is_visible():
-            log.info("📋 Report length selector found — selecting 짧게 (short)")
-            await short_btn.click()
-            await page.wait_for_timeout(1500)
-            if save_screenshot:
-                await page.screenshot(
-                    path=str(SCREENSHOT_DIR / f"{timestamp}_length_{poll_count}.png"))
-            action_taken = True
+        short_button_texts = ['짧게', 'Short', '短', '短い']
+        for btn_text in short_button_texts:
+            short_btn = await page.query_selector(f"button:has-text('{btn_text}')")
+            if short_btn and await short_btn.is_visible():
+                log.info(f"📋 Report length selector found — selecting '{btn_text}' (short)")
+                await short_btn.click()
+                await page.wait_for_timeout(1500)
+                if save_screenshot:
+                    await page.screenshot(
+                        path=str(SCREENSHOT_DIR / f"{timestamp}_length_{poll_count}.png"))
+                action_taken = True
+                break
     except Exception:
         pass
 
@@ -255,12 +259,27 @@ async def handle_interactive_prompts(page, timestamp: str,
         has_suggestions = await page.evaluate("""
             () => {
                 const buttons = Array.from(document.querySelectorAll('button'));
+                // Sidebar/navigation texts to exclude (Korean, English, Chinese, Japanese)
                 const sidebarTexts = [
+                    // Korean
                     '새 채팅', '라이브러리', '에이전트', '리서치 도구', '분석가',
                     '짧게', '길게', '컴퓨터 사용', '원본', '모든 에이전트',
                     '새 에이전트', '모든 채팅', '전자 필기장', '모든 전자 필기장',
-                    'Sales', 'Learning Coach', 'Copilot', '검색', '만들기',
-                    'Learn', 'Find', 'Summarize', 'Suggest', 'Auto', 'hi'
+                    // English
+                    'New chat', 'Library', 'Agents', 'Research', 'Analyst',
+                    'Short', 'Long', 'Computer use', 'Original', 'All agents',
+                    'New agent', 'All chats', 'Notebook', 'All notebooks',
+                    'Sales', 'Learning Coach', 'Copilot', 'Search', 'Create',
+                    'Learn', 'Find', 'Summarize', 'Suggest', 'Auto',
+                    // Chinese (Simplified)
+                    '新聊天', '库', '代理', '研究', '分析师', '短', '长',
+                    '计算机使用', '原始', '所有代理', '新代理', '所有聊天',
+                    '笔记本', '所有笔记本', '搜索', '创建', '学习', '查找',
+                    // Japanese
+                    '新しいチャット', 'ライブラリ', 'エージェント', 'リサーチ',
+                    'アナリスト', '短い', '長い', 'コンピュータ使用', 'オリジナル',
+                    'すべてのエージェント', '新しいエージェント', 'すべてのチャット',
+                    'ノートブック', 'すべてのノートブック', '検索', '作成', '学ぶ'
                 ];
                 const suggestionBtns = buttons.filter(b => {
                     if (!b.offsetParent) return false;
@@ -331,12 +350,14 @@ async def run_research_session(topic: str, save_screenshot: bool = False):
                 return False
 
             # ── Click Research Agent ──────────────────────────────────────
-            log.info("Looking for Research Agent (리서치 도구)...")
+            log.info("Looking for Research Agent...")
+            # Multi-language selectors: Korean, English, Chinese, Japanese
             for selector in [
-                "button[aria-label='리서치 도구 pinned']",
-                "button[aria-label*='리서치']",
-                "button[value*='dr_work']",
-                "button[aria-label*='Research']",
+                "button[value*='dr_work']",  # Universal selector
+                "button[aria-label*='리서치']",  # Korean
+                "button[aria-label*='Research']",  # English
+                "button[aria-label*='研究']",  # Chinese
+                "button[aria-label*='リサーチ']",  # Japanese
             ]:
                 try:
                     el = await page.wait_for_selector(selector, timeout=4000)
@@ -348,7 +369,8 @@ async def run_research_session(topic: str, save_screenshot: bool = False):
                 except PlaywrightTimeout:
                     pass
             if save_screenshot:
-                await page.screenshot(path=str(SCREENSHOT_DIR / f"{timestamp}_02_agent.png"))
+                await page.screenshot(
+                    path=str(SCREENSHOT_DIR / f"{timestamp}_02_agent.png"))
 
             # ── Find chat input ───────────────────────────────────────────
             chat_input = await get_chat_input(page)
@@ -452,9 +474,17 @@ async def wait_for_response(page, timestamp: str, save_screenshot: bool,
             page_text = await page.evaluate("document.body.innerText")
             current_length = len(page_text)
 
+            # Multi-language loading indicators
             loading_phrases = [
+                # Korean
                 "항목을 정리하는 중", "검색 중", "분석 중", "웹 검색 중",
-                "Searching the web", "Analyzing", "researching",
+                # English
+                "Searching the web", "Analyzing", "researching", "Searching",
+                "Generating", "Processing", "Working",
+                # Chinese (Simplified)
+                "搜索网络", "分析中", "研究中", "搜索中", "生成中", "处理中",
+                # Japanese
+                "ウェブ検索中", "分析中", "研究中", "検索中", "生成中", "処理中",
             ]
             is_loading = any(phrase in page_text for phrase in loading_phrases)
 
