@@ -3,6 +3,15 @@
 M365 Copilot Research Agent - Daily Automation
 Automatically launches Edge with CDP, connects, and runs research.
 
+Author: patrickshim@microsoft.com
+Created for: Demonstration and educational purposes only
+
+DISCLAIMER:
+This tool is provided as-is for demonstration purposes only and is not intended
+for critical, production, or enterprise use. It is an experimental automation
+tool created to showcase M365 Copilot Research Agent capabilities. Use at your
+own discretion and risk. No warranties or guarantees are provided.
+
 Usage:
   python copilot_research.py                         # Run once now
   python copilot_research.py --topic "custom text"   # Specific topic

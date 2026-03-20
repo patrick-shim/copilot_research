@@ -2,6 +2,15 @@
 
 Automatically run research tasks using Microsoft 365 Copilot's Research Agent. This tool can run once or schedule daily research sessions.
 
+**Author:** patrickshim@microsoft.com  
+**Purpose:** Demonstration and educational use only
+
+---
+
+## ⚠️ Disclaimer
+
+This tool is provided **as-is for demonstration purposes only** and is not intended for critical, production, or enterprise use. It is an experimental automation tool created to showcase M365 Copilot Research Agent capabilities. Use at your own discretion and risk. No warranties, guarantees, or support are provided.
+
 ---
 
 ## 📋 What You Need
